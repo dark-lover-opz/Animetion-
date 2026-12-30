@@ -83,9 +83,9 @@ function grainPattern(ctx, amount) {
 }
 
 // Buffers shared by all strokes (one stroke happens at a time).
-let raw, core, out;
+let raw, core, out, used = null;
 function buffers(w, h) {
-  if (!raw || raw.width !== w || raw.height !== h) { raw = makeCanvas(w, h); core = makeCanvas(w, h); out = makeCanvas(w, h); }
+  if (!raw || raw.width !== w || raw.height !== h) { used = null; raw = makeCanvas(w, h); core = makeCanvas(w, h); out = makeCanvas(w, h); }
 }
 
 export class Stroke {
@@ -93,9 +93,9 @@ export class Stroke {
   constructor({ brush, color = '#000000', w, h, seed = (Math.random() * 1e9) | 0, speedPress = true }) {
     buffers(w, h);
     Object.assign(this, { b: brush, color, w, h, seed, speedPress });
-    for (const c of [raw, core, out]) c.ctx.clearRect(0, 0, w, h);
+    if (used) { const r = clipRect(used, w, h); if (r.w > 0 && r.h > 0) for (const c of [raw, core, out]) c.ctx.clearRect(r.x, r.y, r.w, r.h); } // only where the last stroke was
     this.buf = out;
-    this.all = emptyRect(); this.dirty = emptyRect();
+    used = this.all = emptyRect(); this.dirty = emptyRect();
     this.pts = []; this.samples = []; this.dist = 0; this.carry = 0; this.done = 0;
     this.light = '#' + mixRgb(hexToRgb(color), [255, 255, 255], .82).map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
   }

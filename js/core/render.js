@@ -39,7 +39,7 @@ export function compose(target, project, store, f, o = {}) {
     if (o.only && o.only !== layer) continue;
     if (!layer.clip) base = layer;
     if (!layer.visible || (layer.clip && base && !base.visible)) continue;
-    if (o.onion && o.onion.layer === layer && !layer.still) {
+    if (o.onion && o.onion.layer === layer && !layer.still && !['lighter', 'screen'].includes(layer.blend)) { // a light layer would tint the whole page
       const i = layer.indexAt(f), { before, after, opacity } = o.onion;
       for (let k = Math.max(before, after); k >= 1; k--) for (const [n, max, col] of [[i - k, before, '#e0453a'], [i + k, after, '#2f8f5b']]) {
         if (k > max || n < 0 || n >= layer.cels.length) continue;
