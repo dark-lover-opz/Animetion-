@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Animetion Studio</title>
+<meta name="description" content="Draw frame-by-frame animation in your browser: brushes, layers, onion skin, moving light effects and MP4 export.">
+<meta name="theme-color" content="#30343a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="app">
+  <header id="top"></header>
+  <nav id="tools" aria-label="Tools"></nav>
+  <main id="stage"><canvas id="view" aria-label="Drawing area"></canvas><div id="context" hidden></div><div id="toast" role="status" aria-live="polite"></div></main>
+  <div id="quick"></div>
+  <aside id="panel" aria-label="Settings"></aside>
+  <section id="time" aria-label="Timeline"></section>
+</div>
+<dialog id="dlg"></dialog>
+<noscript>This studio needs JavaScript turned on.</noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
