@@ -256,6 +256,8 @@ export class Stroke {
       const e = P[P.length - 1], z = P[P.length - 2];
       this._curve({ x: (z.x + e.x) / 2, y: (z.y + e.y) / 2, p: (z.p + e.p) / 2 }, e, e);
     }
+    // A tap: press several times on the spot, or soft brushes would hardly show.
+    if (this.b.kind === 'tip' && this.b.flow <= .5 && this.dist < this.b.size * .15) for (let i = 0; i < 8; i++) this._emit({ ...this.samples[0], d: this.dist });
     if (this.b.taper || this.b.breaks) { // redraw once with a thin end
       const r = clipRect(this.all, this.w, this.h);
       if (r.w > 0 && r.h > 0) for (const c of [raw, core, out]) c.ctx.clearRect(r.x, r.y, r.w, r.h);
