@@ -33,6 +33,8 @@ const P = {
   fliph: '<path d="M12 3.500v17M9 7 4 17h5zM15 7l5 10h-5z"/>', flipv: '<path d="M3.500 12h17M7 9l10-5v5zM7 15l10 5v-5z"/>',
   image: '<path d="M4 5h16v14H4z"/><path d="m4.500 16 4.500-4.500 4 4 2.500-2.500 4 3.500"/><circle cx="15" cy="9" r="1.300"/>',
   sound: '<path d="M9 17.500V6l10-2v11.500"/><circle cx="6.700" cy="17.500" r="2.300"/><circle cx="16.700" cy="15.500" r="2.300"/>',
+  mic: '<path d="M12 3.500a2.800 2.800 0 0 1 2.800 2.800v5a2.800 2.800 0 0 1-5.600 0v-5A2.800 2.800 0 0 1 12 3.500z"/><path d="M5.800 11a6.200 6.200 0 0 0 12.400 0M12 17.200v3.300M9 20.500h6"/>',
+  stop: '<path d="M7 7h10v10H7z" fill="currentColor"/>',
   fold: '<path d="M4.500 5.500h15M4.500 18.500h15M12 8.500v7M9.500 13l2.500 2.500L14.500 13"/>',
   line: '<path d="M5 19 19 5"/>', ellipse: '<ellipse cx="12" cy="12" rx="8" ry="6.500"/>', rect: '<path d="M4.500 6.500h15v11h-15z"/>',
   cut: '<path d="M12 4v16M5 8h3.500v8H5M19 8h-3.500v8H19"/>', join: '<path d="M4 8h16v8H4zM10 12h4"/>',

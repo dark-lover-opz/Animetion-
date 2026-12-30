@@ -5,18 +5,20 @@ import { listProjects, openProject, deleteProject, projectToFile, projectFromFil
 import { exportVideo, exportGif, exportPngs, exportStill, outSize } from '../core/exporter.js';
 import { fxActive } from '../core/fx.js';
 import { isPhone, store as prefs } from '../core/util.js';
+import { voiceDialogs } from './voice.js';
 
 export const pickFile = accept => new Promise(ok => { const i = el('input', { type: 'file', accept, onchange: () => ok(i.files[0]), oncancel: () => ok(null) }); i.click(); });
 const ago = t => { const m = (Date.now() - t) / 6e4; return m < 2 ? 'just now' : m < 60 ? Math.round(m) + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }); };
 export const safeName = s => (s.replace(/[^\p{L}\p{N} ._-]/gu, '').trim() || 'animation').slice(0, 60);
 
 export function dialogs(app, dlg, sample) {
-  let guard = null;
+  let guard = null, bye = null; // bye: tidies up when a dialog is closed or replaced
   const show = (title, kids, { close = !!app.project } = {}) => {
+    bye?.(); bye = null;
     dlg.replaceChildren(el('div', { class: 'in' }, el('div', { class: 'head' }, el('h1', {}, title), close ? btn('close', 'Close', () => shut()) : null), ...kids));
     if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0; dlg.canClose = close;
   };
-  const shut = () => { if (guard && !guard()) return; guard = null; dlg.close(); };
+  const shut = () => { if (guard && !guard()) return; guard = null; bye?.(); bye = null; dlg.close(); };
   dlg.addEventListener('cancel', e => { e.preventDefault(); if (dlg.canClose !== false) shut(); });
   dlg.addEventListener('click', e => { if (e.target === dlg && dlg.canClose) shut(); });
   const busy = text => show(text, [el('p', { class: 'tip' }, 'One moment.')], { close: false });
@@ -83,7 +85,7 @@ export function dialogs(app, dlg, sample) {
       guard = () => { setTimeout(() => URL.revokeObjectURL(url), 60000); return true; };
       const view = /mp4|webm/.test(r.ext) ? el('video', { class: 'result', src: url, controls: true, loop: true, autoplay: true, playsinline: true }) : /gif|png/.test(r.ext) ? el('img', { class: 'result', src: url, alt: 'Your picture' }) : null;
       const share = navigator.canShare?.({ files: [file] }) && isPhone();
-      show('Ready', [view, el('p', { class: 'tip' }, `${file.name}, ${mb} MB${app.audio.buffer && r.ext === 'mp4' && !r.sound ? '. This browser could not add the sound; open the studio in Chrome on Android or Windows for that.' : ''}`),
+      show('Ready', [view, el('p', { class: 'tip' }, `${file.name}, ${mb} MB${app.audio.has && r.ext === 'mp4' && !r.sound ? '. This browser could not add the sound; open the studio in Chrome on Android or Windows for that.' : ''}`),
         el('div', { class: 'acts' }, share ? el('button', { type: 'button', class: 'line', onclick: () => navigator.share({ files: [file], title: p.name }).catch(() => {}) }, 'Share') : null, el('a', { class: 'go', href: url, download: file.name, style: 'text-decoration:none', html: icon('save') + 'Download' }))].filter(Boolean));
     }
   }
@@ -95,7 +97,8 @@ export function dialogs(app, dlg, sample) {
       el('h2', {}, 'Fingers'), dl([['One finger', 'Draw'], ['Two fingers', 'Move, zoom and turn the page'], ['Tap with two fingers', 'Undo'], ['Tap with three fingers', 'Redo'], ['Tap the active tool again', 'Open its settings']]),
       el('label', { class: 'field', style: 'margin-top:8px' }, 'Draw with a pen only (fingers move the page)', el('input', { type: 'checkbox', class: 'switch', ...(app.penOnly ? { checked: true } : {}), onchange: e => { app.penOnly = e.target.checked; prefs.set('penOnly', app.penOnly); } })),
       el('h2', {}, 'Timing sheet'), dl([['1, 2, 3', 'A new drawing starts here'], ['Line after a number', 'That drawing is held'], ['×', 'Empty drawing']]),
-      el('h2', {}, 'Keyboard'), dl([['B, E, F, L, S, V', 'Brush, eraser, fill, lasso fill, shape, move'], ['[ and ]', 'Smaller or bigger brush'], ['N, D', 'New frame, repeat this drawing'], [', and .', 'Previous or next drawing'], ['P', 'Play or pause'], ['O', 'Onion skin'], ['Ctrl Z, Ctrl Shift Z', 'Undo, redo'], ['Hold Space, or wheel', 'Move the page, zoom'], ['Alt click', 'Pick a colour'], ['0', 'Fit the page to the screen']]),
+      el('h2', {}, 'Voices'), el('p', { style: 'margin:0' }, 'Press the microphone above the timing sheet, pick who is speaking and type the words. The line starts at the frame you are on. Tap a line on the sheet to change, move or delete it. Only add a voice if it is yours, or the person said yes.'),
+      el('h2', {}, 'Keyboard'), dl([['B, E, F, L, S, V', 'Brush, eraser, fill, lasso fill, shape, move'], ['[ and ]', 'Smaller or bigger brush'], ['N, D', 'New frame, repeat this drawing'], [', and .', 'Previous or next drawing'], ['P', 'Play or pause'], ['T', 'Voice line'], ['O', 'Onion skin'], ['Ctrl Z, Ctrl Shift Z', 'Undo, redo'], ['Hold Space, or wheel', 'Move the page, zoom'], ['Alt click', 'Pick a colour'], ['0', 'Fit the page to the screen']]),
     ]);
   }
 
@@ -105,11 +108,14 @@ export function dialogs(app, dlg, sample) {
       b('copy', 'Copy drawing', 'Only the active layer', () => app.copyDrawing()), b('paste', 'Paste drawing', 'Then move or resize it', () => app.pasteDrawing(), !app.clip),
       b('image', 'Add a picture', 'Place a photo or sketch', async () => { const f = await pickFile('image/*'); if (f) app.placeImage(f).catch(() => app.say('That picture could not be opened.')); }),
       b('trash', 'Clear drawing', 'Only the active layer', () => app.clearCel()), b('cut', 'New drawing here', 'On this layer, no extra time', () => app.splitHere()), b('join', 'Hold the one before', 'Removes this drawing from the layer', () => app.mergeHere()),
-      b('sound', app.project.audio ? 'Change sound' : 'Add sound', 'Music or voice', async () => { const f = await pickFile('audio/*,video/mp4'); if (f) { app.project.audio = { name: f.name, blob: f, offset: 0 }; try { await app.audio.load(); app.touched(); app.say('Sound added. It plays with the animation.'); } catch { app.project.audio = null; await app.audio.load(); app.say('That sound file could not be read. Try MP3, WAV or M4A.'); } } }),
+      b('mic', 'Voice line', 'Type it and a voice says it', () => voice.line()),
+      b('sound', app.project.audio ? 'Change sound' : 'Add sound', 'Music or a recording', async () => { const f = await pickFile('audio/*,video/mp4'); if (f) { app.project.audio = { name: f.name, blob: f, offset: 0 }; try { await app.audio.load(); app.touched(); app.say('Sound added. It plays with the animation.'); } catch { app.project.audio = null; await app.audio.load(); app.say('That sound file could not be read. Try MP3, WAV or M4A.'); } } }),
       app.project.audio ? b('trash', 'Remove sound', app.project.audio.name, async () => { app.project.audio = null; await app.audio.load(); app.touched(); }) : ''),
+      app.project.audio && slider('Music loudness', { min: 0, max: 1.5, step: .05, value: app.project.audio.vol ?? 1, fmt: v => Math.round(v * 100) + '%', oninput: v => { app.project.audio.vol = v; app.touched(); } }),
       el('h2', {}, 'Onion skin'), slider('Drawings before', { min: 0, max: 4, value: app.onion.before, oninput: v => app.setOnion({ before: v }) }), slider('Drawings after', { min: 0, max: 4, value: app.onion.after, oninput: v => app.setOnion({ after: v }) }), slider('Strength', { min: .05, max: .9, step: .01, value: app.onion.opacity, fmt: v => Math.round(v * 100) + '%', oninput: v => app.setOnion({ opacity: v }) }),
-      el('p', { class: 'tip' }, 'Red is the drawing before, green is the drawing after.')]);
+      el('p', { class: 'tip' }, 'Red is the drawing before, green is the drawing after.')].filter(Boolean));
   }
   app.on('framemenu', frameMenu);
-  return { home, create, exporter, help, frameMenu, shut };
+  const voice = voiceDialogs(app, { show, shut, choice, onShut: f => { bye = f; }, pickFile, safeName });
+  return { home, create, exporter, help, frameMenu, shut, voice };
 }

@@ -7,9 +7,10 @@ import { dialogs, pickFile } from './ui/dialogs.js';
 import { openProject } from './core/storage.js';
 import { makeApi } from './api.js';
 import { waterDrop } from './sample.js';
+import { Voices } from './voice/voices.js';
 
 const $ = id => document.getElementById(id);
-const app = new App($('view')), studio = makeApi(app);
+const app = new App($('view')); app.voices = new Voices(); const studio = makeApi(app);
 window.studio = studio;
 const pan = panels(app, $('panel'));
 timeline(app, $('time'));
@@ -69,7 +70,7 @@ addEventListener('keydown', e => {
     return;
   }
   const b = app.activeBrush, act = { b: () => app.setTool('brush'), e: () => app.setTool('eraser'), f: () => app.setTool('fill'), l: () => app.setTool('lassofill'), s: () => app.setTool('shape'), v: () => app.setTool('move'), i: () => app.setTool('pick'), h: () => app.setTool('hand'),
-    n: () => app.newDrawing(), d: () => app.newDrawing(true), p: () => app.toggle(), o: () => app.setOnion({ on: !app.onion.on }), 0: () => app.fit(), ',': () => app.stepDrawing(-1), '.': () => app.stepDrawing(1), arrowleft: () => app.setFrame(app.frame - 1), arrowright: () => app.setFrame(app.frame + 1),
+    n: () => app.newDrawing(), d: () => app.newDrawing(true), p: () => app.toggle(), t: () => dlg.voice.line(), o: () => app.setOnion({ on: !app.onion.on }), 0: () => app.fit(), ',': () => app.stepDrawing(-1), '.': () => app.stepDrawing(1), arrowleft: () => app.setFrame(app.frame - 1), arrowright: () => app.setFrame(app.frame + 1),
     '[': () => app.setBrushProp('size', Math.max(1, Math.round(b.size / 1.15 - .5))), ']': () => app.setBrushProp('size', Math.min(600, Math.round(b.size * 1.15 + .5))), enter: () => app.commitFloat(), escape: () => { app.dropFloat(); app.pause(); }, delete: () => (app.float ? app.floatDelete() : app.clearCel()), backspace: () => (app.float ? app.floatDelete() : app.clearCel()),
     ' ': () => { app.spaceDown = true; $('view').classList.add('hand'); } }[k];
   if (act && !(e.target.matches?.('input[type=range]') && k.startsWith('arrow'))) { e.preventDefault(); if (!e.repeat || '[],.'.includes(k) || k.startsWith('arrow')) act(); }

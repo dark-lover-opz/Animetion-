@@ -1,0 +1,26 @@
+[
+ {
+  "id": "deep",
+  "name": "Deep man",
+  "note": "Slow and heavy",
+  "text": "I have walked this road many times. Every time, the wind tells me something new. Tonight, it is saying your name."
+ },
+ {
+  "id": "hero",
+  "name": "Young man",
+  "note": "Strong, for a hero",
+  "text": "Get up! We are not done yet. If we run together, we can still reach the gate before the sun goes down."
+ },
+ {
+  "id": "girl",
+  "name": "Young woman",
+  "note": "Warm and clear",
+  "text": "Look, it is glowing! I kept it in my pocket all day, and now it shines like a little star in my hand."
+ },
+ {
+  "id": "story",
+  "name": "Storyteller",
+  "note": "For telling a story",
+  "text": "Long ago, on the edge of a quiet sea, there was a town where nobody ever locked a door. And then, one night, somebody knocked."
+ }
+]

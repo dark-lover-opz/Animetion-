@@ -9,11 +9,12 @@ export function timeline(app, root) {
   const loop = btn('loop', 'Repeat', () => { app.loop = !app.loop; loop.setAttribute('aria-pressed', app.loop); });
   loop.setAttribute('aria-pressed', app.loop);
   const fps = el('select', { 'aria-label': 'Frames per second', title: 'Frames per second', onchange: () => app.edit(p => { p.fps = +fps.value; }) }, [6, 8, 10, 12, 15, 24, 30].map(n => el('option', { value: n }, n + ' fps')));
+  const mic = btn('mic', 'Voice line: type it and a voice says it (T)', () => app.emit('voice'));
   const more = btn('more', 'More frame tools', () => app.emit('framemenu'));
   const bar = el('div', { id: 'transport' },
     btn('prev', 'Previous drawing (,)', () => app.stepDrawing(-1)), play, btn('next', 'Next drawing (.)', () => app.stepDrawing(1)), count,
     el('button', { type: 'button', class: 'go', title: 'New drawing (N)', onclick: () => app.newDrawing(), html: icon('plus') + 'Frame' }),
-    btn('copy', 'Repeat this drawing in a new frame (D)', () => app.newDrawing(true)), btn('trash', 'Delete this drawing', () => app.deleteDrawing()),
+    btn('copy', 'Repeat this drawing in a new frame (D)', () => app.newDrawing(true)), btn('trash', 'Delete this drawing', () => app.deleteDrawing()), mic,
     el('span', { class: 'sep' }), el('span', { class: 'hold' }, 'Hold', minus, holdN, plus), el('span', { class: 'sep' }), onion, loop, fps, more);
   const inner = el('div', { class: 'in' }), sheet = el('div', { id: 'sheet' }, inner);
   root.append(bar, sheet);
@@ -42,6 +43,12 @@ export function timeline(app, root) {
       for (let x = 0; x < c.width; x += 2) { const v = P[Math.floor(x / c.width * n / p.fps * 50)] || 0; g.fillRect(x, 13 - v * 12, 1.4, Math.max(1, v * 24)); }
       c.style.width = W + 'px';
       extra.push(el('div', { class: 'r' }, el('div', { class: 'n' }, el('span', { style: 'padding-left:8px' }, 'Sound')), el('div', { class: 'track', style: `width:${W}px` }, c)));
+    }
+    // One row for each person who speaks.
+    for (const who of new Set(p.voices.map(v => v.who))) {
+      const tr = el('div', { class: 'track', style: `width:${W}px` });
+      for (const v of p.voices.filter(x => x.who === who)) tr.append(el('button', { type: 'button', class: 'say', title: `${who}: ${v.text}`, style: `left:${v.start * cw + 1}px;width:${Math.max(cw, Math.min(n - v.start, v.dur * p.fps) * cw) - 2}px`, onclick: e => { e.stopPropagation(); app.emit('voice', v); } }, v.text));
+      extra.push(el('div', { class: 'r' }, el('div', { class: 'n' }, el('span', { class: 'who', title: who }, who)), tr));
     }
     inner.replaceChildren(ruler, ...rows, ...extra, head);
     cels = [...inner.querySelectorAll('.cel')]; sheet.scrollLeft = at;

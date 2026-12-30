@@ -48,7 +48,7 @@ export async function exportVideo(app, o) {
     last.ctx.drawImage(await drawFrame(app, buf, f, t, { fx: o.fx, past: i / fps - t }), 0, 0, w, h);
   };
   const vid = await videoConfig(w, h, fps, clamp(w * h * fps * .22, 3e6, 28e6));
-  const sound = o.audio !== false && app.audio.buffer ? await app.audio.render(total / fps) : null;
+  const sound = o.audio !== false && app.audio.has ? await app.audio.render(total / fps) : null;
   if (!vid) return recordVideo(app, last, draw, total, fps, sound, o);
 
   const { Muxer, ArrayBufferTarget } = await import('../../vendor/mp4-muxer.mjs');

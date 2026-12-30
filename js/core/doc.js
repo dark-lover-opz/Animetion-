@@ -38,7 +38,7 @@ export const NO_FX = { glow: 0, leaks: 0, leakHue: 200, swirls: 0, dust: 0, grai
 
 export class Project {
   constructor({ name = 'Untitled', w = 1080, h = 1080, fps = 12, paper = '#ffffff' } = {}) {
-    Object.assign(this, { id: uid(), name, w, h, fps, paper, frames: 1, layers: [], fx: { ...NO_FX }, audio: null, created: Date.now(), updated: Date.now() });
+    Object.assign(this, { id: uid(), name, w, h, fps, paper, frames: 1, layers: [], fx: { ...NO_FX }, audio: null, voices: [], created: Date.now(), updated: Date.now() });
   }
   static starter(o) {
     const p = new Project(o);
@@ -51,12 +51,12 @@ export class Project {
   // Undo support for changes to structure (frames, layers), as opposed to pixels.
   snapshot() {
     return {
-      frames: this.frames, fps: this.fps, paper: this.paper, order: [...this.layers],
+      frames: this.frames, fps: this.fps, paper: this.paper, order: [...this.layers], voices: this.voices.map(v => ({ ...v })),
       layers: this.layers.map(l => ({ l, props: Object.fromEntries(LAYER_PROPS.map(k => [k, l[k]])), cels: l.cels.map(c => [c, c.start]) })),
     };
   }
   restore(s) {
-    this.frames = s.frames; this.fps = s.fps; this.paper = s.paper; this.layers = [...s.order];
+    this.frames = s.frames; this.fps = s.fps; this.paper = s.paper; this.layers = [...s.order]; this.voices = s.voices.map(v => ({ ...v }));
     for (const { l, props, cels } of s.layers) {
       Object.assign(l, props);
       l.cels = cels.map(([c, st]) => { c.start = st; return c; });
@@ -65,6 +65,7 @@ export class Project {
 
   insertGap(at, count) {
     for (const l of this.layers) for (const c of l.cels) if (c.start >= at && c.start > 0) c.start += count;
+    for (const v of this.voices) if (v.start >= at && v.start > 0) v.start += count; // a spoken line stays with its drawing
     this.frames += count;
   }
   // Adds a drawing right after the one showing at f. Layers that change at the same moment get one too.
@@ -90,6 +91,7 @@ export class Project {
       for (const k of l.cels) if (k.start > f) k.start--;
     }
     this.frames--;
+    for (const v of this.voices) if (v.start > f) v.start--; else v.start = Math.min(v.start, this.frames - 1);
   }
 }
 
