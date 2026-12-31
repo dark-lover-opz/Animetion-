@@ -43,16 +43,30 @@ export async function bot(app, studio, dlg) {
     sound() { tell('Putting in the sounds and the music', 'The strongest part of the music goes on the biggest hit'); },
     wave() { }, send() { tell('Sending the film to your chat'); },
     done() { app.quiet = false; app.touched(); app.setFrame(0); tell('Finished. The film with sound is in your chat', 'Here you see the drawings. You can change them in the studio.'); app.play(); setTimeout(() => { bar.hidden = true; }, 9000); },
-    fail() { app.quiet = false; tell('The film could not be made', 'Try again with a shorter story.'); },
+    fail(o) { app.quiet = false; tell(hash.get('v') ? 'I could not draw this video' : 'The film could not be made', o.why || 'Try again with something shorter.'); },
   };
+  // a video: every drawing that the bot makes comes with its own pen strokes
+  let Z = null, hist = -1;
+  step.open = () => tell('Opening your video');
+  step.look = async o => { const k = 1080 / Math.max(o.W, o.H), w = Math.round(o.W * k), h = Math.round(o.H * k); Z = { ...o, w, h }; hist = -1; const p = new Project({ name: 'Bot drawing', w, h, fps: o.rate, paper: '#f2ebee' }); p.layers = [new Layer('Colour'), new Layer('Lines')]; p.frames = Math.max(2, Math.round(o.sec * o.rate)); await app.setProject(p, { fresh: true }); app.quiet = true; app.emit('structure'); app.fit(); tell(`I looked at every picture: ${o.shots.length} ${o.shots.length === 1 ? 'shot' : 'shots'}, ${o.drawings} different drawings`, 'Now I draw them'); await wait(900); };
+  step.drawing = async o => { const { w, h } = Z, box = { x0: 0, y0: 0, x1: w, y1: h }, img = await pic(o.clean), first = o.shot !== hist; hist = o.shot; tell(`Drawing ${o.k + 1} of ${o.of}, shot ${o.shot + 1} of ${Z.shots.length}`, first ? `The lines: ${o.S.length} pen strokes` : `${o.S.length} pen strokes`); const S = o.S.map(([c, p]) => ({ c: `rgb(${c})`, h: '#' + c.map(v => v.toString(16).padStart(2, '0')).join(''), p: p.map(([x, y], i, z) => [x / 9999 * w, y / 9999 * h, .3 + .5 * Math.sin(Math.PI * (i + .5) / z.length)]) }));
+    studio.on('Colour', o.i); studio.on('Lines', o.i); app.emit('structure'); app.emit('frame');
+    if (first && !calm) { const per = Math.max(3, Math.ceil(S.length / 80)); for (let i = 0; i < S.length;) { const t = performance.now(); for (let k = 0; k < per && i < S.length && performance.now() - t < 24; k++) { const s = S[i++]; studio.stroke(s.p, { brush: 'pen', color: s.h, size: 3.6 }); } await next(); } }
+    else app.paint(box, g => { g.lineCap = g.lineJoin = 'round'; for (const s of S) { g.strokeStyle = s.c; g.lineWidth = s.p.length < 6 ? 1.6 : 2.4; g.beginPath(); s.p.forEach((q, i) => g[i ? 'lineTo' : 'moveTo'](q[0], q[1])); g.stroke(); } });
+    studio.on('Colour', o.i); if (first && !calm) { tell(`Drawing ${o.k + 1} of ${o.of}, shot ${o.shot + 1} of ${Z.shots.length}`, 'Putting in the colour'); for (let k = 1; k <= 16; k++) { app.paint(box, g => { g.beginPath(); g.rect(0, 0, w * k / 16, h); g.clip(); g.drawImage(img, 0, 0, w, h); }); await next(); } } else { app.paint(box, g => g.drawImage(img, 0, 0, w, h)); app.requestRender(); await next(); } };
   async function run(story) {
-    const r = await fetch(new URL('/api/live', base), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ who, story }) }).catch(() => { throw new Error('No connection to the bot. Try again in a minute.'); });
+    const r = await fetch(new URL('/api/live', base), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(hash.get('v') ? { who, video: hash.get('v') } : { who, story }) }).catch(() => { throw new Error('No connection to the bot. Try again in a minute.'); });
     if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'The bot does not answer. Try again in a minute.');
     (async () => { const q = r.body.getReader(), dec = new TextDecoder(); let buf = '', end = false; const todo = []; let more = null, over = false;
       (async () => { try { for (;;) { const { done, value } = await q.read(); if (done) break; buf += dec.decode(value, { stream: true }); let k; while ((k = buf.indexOf('\n')) >= 0) { if (k) todo.push(JSON.parse(buf.slice(0, k))); buf = buf.slice(k + 1); } more?.(); } } catch (e) { console.warn(e); } over = true; more?.(); })();
       for (;;) { while (!todo.length && !over) await new Promise(k => { more = k; }); const o = todo.shift(); if (!o) break; await step[o.do]?.(o); if (o.do === 'done' || o.do === 'fail') end = true; }
       if (!end) { app.quiet = false; tell('The live view was cut off', 'The bot may still be working. Look in your chat in a minute.'); }
     })().catch(e => { console.error(e); app.quiet = false; tell('The live view stopped', 'The film still comes to your chat.'); });
+  }
+  if (hash.get('v')) {
+    const bad = el('p', { class: 'bad', role: 'alert' }), ok = el('button', { type: 'button', class: 'go' }, 'Start drawing');
+    ok.onclick = async () => { ok.disabled = true; bad.textContent = ''; try { await run(''); dlg.close(); } catch (e) { bad.textContent = e.message; ok.disabled = false; } };
+    dlg.replaceChildren(el('div', { class: 'in' }, el('div', { class: 'head' }, el('h1', {}, 'The bot draws your video')), el('p', { style: 'margin-top:8px' }, 'It looks at every picture, finds the lines and draws them here with its own pen. Keep this page open to watch.'), bad, el('div', { class: 'acts' }, ok))); dlg.canClose = false; dlg.showModal(); return true;
   }
   let first = ''; if (hash.get('s')) try { first = await unpack(hash.get('s')); } catch { /* the box stays empty */ }
   const t = el('textarea', { class: 'txt', 'aria-label': 'Story', maxlength: 4000, style: 'min-height:170px', placeholder: 'The dark one walks slowly over the hill. The blue fighter says "I came back for you." They crash together.' }), bad = el('p', { class: 'bad', role: 'alert' }), ok = el('button', { type: 'button', class: 'go' }, 'Make the film'); t.value = first;
