@@ -17,5 +17,7 @@ function d21(t, n) { setLine(D21_INK); const p = P.h, lw = 4.2, L = '#c0c2ff', s
   fill(c, 'M612,560 L604,800 L984,800 L986,520 Z', skin); fill(c, cr(p.skin[0], true), skin); c.save(); c.clip(new Path2D(cr(p.skin[0], true))); fill(c, seg([[[505, 330], [508, 180], [545, 92], [632, 0]], [[632, 0], [662, 20], [570, 118], [538, 220], [524, 350]], [[524, 350], [505, 330]]]), L); c.restore(); for (const q of p.ink) line(c, cr(q), lw);
   hair(c, p.hair, { skin: '#3c2478', shade: '#251348', light: '#bcbdfc', edge: 'rgba(110,88,150,.9)' }, lw, t); xlight(c, p.X, n); }
 let n = 0; function step() { const t = n / 30; c.setTransform(1, 0, 0, 1, 0, 0); const g = c.createLinearGradient(0, 0, 0, 900); g.addColorStop(0, '#4d1526'); g.addColorStop(.5, '#c92a62'); g.addColorStop(1, '#6b3b52'); c.fillStyle = g; c.fillRect(0, 0, 1500, 900); c.setTransform(.56, 0, 0, .56, -60, 440); gold(t); c.setTransform(.56, 0, 0, .56, 660, 440); d21(t, n); n += 3; }
-step(); window.ready = 1; if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setInterval(step, 100);
+// drawing is slow on a phone, so 20 drawings are made once and then played forwards and backwards
+step(); window.ready = 1; const film = [], keep = () => { const m = document.createElement('canvas'); m.width = 900; m.height = 540; m.getContext('2d').drawImage(v, 0, 0, 900, 540); film.push(m); }; keep();
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) (function loop(k = 0) { if (film.length < 20) { step(); keep(); return setTimeout(loop, 40); } const q = k % 38; c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(film[q < 20 ? q : 38 - q], 0, 0, 1500, 900); setTimeout(loop, 100, k + 1); })();
 </script></html>
