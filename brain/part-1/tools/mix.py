@@ -1,4 +1,5 @@
 # the whole sound of the film: real music, recorded sounds, the two voices
+import sys; sys.path.insert(0,'/home/claude/p2')
 import numpy as np,subprocess,soundfile as sf,scipy.signal as g,functools,sys,math
 from film import AT,VO,TOTAL,SH
 R=48000; N=int((TOTAL+.0)*R); db=lambda v:10**(v/20); T=np.arange(N)/R
@@ -87,16 +88,17 @@ for i in range(12): hit(f'k:impactMining_00{(i*3)%5}.ogg',h+.25+i*.1,-13-i*.5,p=
 s=E('s26')
 for i in range(15):
     t=.06+i*.2027
-    if t<1.3 or t>2.2: hit(f'k:footstep_concrete_00{i%5}.ogg',s+t,-11,p=.9+.05*(i%3)); hit(f'k:footstep_grass_00{i%5}.ogg',s+t,-14,p=.9)
+    if t<1.12: hit(f'k:footstep_concrete_00{i%5}.ogg',s+t,-11,p=.9+.05*(i%3)); hit(f'k:footstep_grass_00{i%5}.ogg',s+t,-14,p=.9)
 for i in range(7):
     t=.15+i*.42
     if t<2.95: hit('n:SFX_Thunder_02.ogg',s+t,-4.5 if i%2 else -3.5,a=.93,d=.75,p=1.05+.08*(i%3),fo=.45,pan=.5); hit(f'k:explosionCrunch_00{i%5}.ogg',s+t,-9,p=.85,pan=.4); hit(f'k:laserLarge_00{i%5}.ogg',s+t,-15,p=.8,pan=.5); hit(f'k:impactMining_00{i%5}.ogg',s+t+.12,-12,p=.75,pan=.6)
-hit('n:SFX_Beat03_WindGust.ogg',s+1.2,-9,a=.5,d=.9,p=1.5); hit('k:impactPunch_medium_001.ogg',s+2.2,-9,p=.8); bed('m:nature/waterfall.mp3',s,3.,[(0,-40),(.3,-25),(2.8,-24),(3.,-90)],p=1.1,b='sfx',lo=300)
+hit('n:SFX_Beat03_WindGust.ogg',s+1.2,-9,a=.5,d=.9,p=1.5); hit('k:impactPunch_medium_001.ogg',s+2.14,-7,p=.75); hit('k:impactSoft_heavy_002.ogg',s+2.14,-7,p=.7); hit('k:explosionCrunch_002.ogg',s+2.15,-13,p=.8); bed('m:nature/waterfall.mp3',s,3.,[(0,-40),(.3,-25),(2.8,-24),(3.,-90)],p=1.1,b='sfx',lo=300)
 s=E('s27'); [hit(f,s,q,a_,d_,p_,fo=.6) for f,q,a_,d_,p_ in (('k:lowFrequency_explosion_001.ogg',-2,0,None,.75),('k:explosionCrunch_004.ogg',-3,0,None,.65),('n:SFX_Thunder_03.ogg',-5,.4,1.8,1.2),('n:SFX_Mast_Break.ogg',-7,3.6,1.6,.9))]; bro(s,30.0,1.6,-4,fo=.4); hit('n:SFX_Beat03_WindGust.ogg',s+.6,-6,a=.3,d=.95,p=1.3,fo=.05)
 s=E('s28'); bro(s,77.7,1.5,-4,fo=.03); hit('k:thrusterFire_003.ogg',s,-7,d=1.5,p=1.4,fi=.2,fo=.01); hit('n:SFX_Kraken_Angry_Roar.ogg',s+.02,-9,a=.5,d=1.45,p=.72,fo=.1); bed('n:SFX_Orb_Electricity_Loop.wav',s,1.5,[(0,-14),(.8,-14),(1.48,-8),(1.5,-90)],p=1.5,b='sfx'); hit('n:SFX_Beat03_WindGust.ogg',s+.55,-6,a=.2,d=.95,p=1.2,fo=.02)
 s=E('s29'); hit('n:SFX_Sub_Hits_Seabed.ogg',s,-7,p=.8); hit('n:SFX_Thunder_01.ogg',s+.05,-13,a=4.8,d=.68,fi=.6,fo=.02); h=s+.75; bro(h-.05,71.1,1.55,-3.5,fo=.3); hit('k:impactBell_heavy_000.ogg',h,-9,p=.7,wet=.6); hit('k:forceField_000.ogg',h,-7,p=.6); hit('k:lowFrequency_explosion_000.ogg',h,-4,p=.8); bed('m:nature/campfire.mp3',h,1.6,[(0,-15),(1.4,-19),(1.6,-90)],p=.8,b='sfx')
 s=E('s30'); hit('n:SFX_Beat03_WindGust.ogg',s-.1,-9,a=.4,d=1.1,p=1.4); hit('m:things/singing-bowl.mp3',s+.3,-13,d=1.6,p=1.2,wet=.4,fi=.3,fo=.3); bro(s+.3,72.4,1.15,-7,fi=.2,fo=.05); bed('n:SFX_Orb_Shell_Loop.wav',s+.2,1.35,[(0,-50),(.6,-19),(1.3,-10),(1.35,-90)],p=1.3,b='sfx')
 s=E('s31'); [hit(f,s,q,a_,d_,p_,fo=.8) for f,q,a_,d_,p_ in (('k:impactPunch_heavy_003.ogg',0,0,None,.7),('k:lowFrequency_explosion_001.ogg',-1,0,None,.65),('k:explosionCrunch_001.ogg',-2.5,0,None,.6),('n:SFX_Kraken_Ship_Impact_01.ogg',-2.5,0,4,.8),('n:SFX_Thunder_03.ogg',-3,.3,3.5,1.1),('k:impactPlate_heavy_000.ogg',-6,0,None,.5))]; bro(s,87.2,1.0,-3,fo=.1); bro(s+.27,82.0,.9,-6,fo=.4); hit('k:impactBell_heavy_003.ogg',s+.01,-12,p=.5,wet=.7)
+[bro(s+at,fr_/30,d_,-3,fo=.05) for at,fr_,d_ in ((.0,597,.73),(.76,629,.73),(1.51,664,.72),(2.23,2424,.77))]
 for i,t in enumerate((.75,1.5,2.25)): hit('n:SFX_Thunder_02.ogg',s+t,-6,a=.92,d=.8,p=1.+.1*i,pan=.4*(-1)**i,fo=.5); hit(f'k:impactPunch_heavy_00{i}.ogg',s+t,-7,p=.7)
 s=E('s32'); hit('n:SFX_Beat03_WindGust.ogg',s-.05,-9,a=.5,d=.8,p=1.6); hit('k:explosionCrunch_002.ogg',s,-9,p=.8)
 s=E('s33'); [hit(f'k:impactGlass_heavy_00{i%5}.ogg',s+t,-15+i,p=.9+.07*i,wet=.2) for i,t in enumerate((.14,.3,.42,.52,.6,.67))]; h=s+.75; [hit(f'k:impactGlass_heavy_00{i%5}.ogg',h+.02*i,-3-i,p=.62+.12*i,wet=.6,pan=.3*(-1)**i) for i in range(6)]; hit('n:SFX_Kraken_Ship_Impact_01.ogg',h,-6,p=.9,hi=2500,d=1.5,fo=1.); hit('k:impactBell_heavy_004.ogg',h,-10,p=1.4,wet=1.,sp='far'); [hit(f'k:impactGlass_heavy_00{i%5}.ogg',h+.15+.09*i,-17-i,p=1.5+.1*i,wet=.6,pan=.5*(-1)**i) for i in range(7)]
@@ -107,7 +109,7 @@ bro(s,13.3,2.6,-4,fo=1.); [hit(f'k:impactMining_00{i%5}.ogg',s+.4+i*.13,-12-i*.6
 s=E('s37'); hit('n:SFX_Sub_Hits_Seabed.ogg',s+3.0,-6,p=.8,hi=700,wet=.3); hit('n:SFX_Sub_Thud_On_Deck.ogg',s+3.0,-9,p=.7,hi=900,wet=.3)
 s=E('s38'); [hit('k:impactSoft_heavy_000.ogg',s+t,q,p=.58,hi=150) for t,q in ((.75,-15),(1.0,-19),(1.8,-13),(2.05,-17))]; hit('k:footstep_grass_004.ogg',s+2.6,-22,p=.7); hit('k:cloth1.ogg',s+2.7,-24,p=.8)
 s=E('s39'); hit('n:SFX_Thunder_02.ogg',s+.35,-14,p=.75,hi=900,wet=.6,sp='far',pan=-.3); hit('n:SFX_Thunder_03.ogg',s+3.9,-14,p=.8,hi=700,wet=.5,sp='far',pan=-.2,fo=2.); hit('n:SFX_Beat03_WindGust.ogg',s+2.2,-17,p=.7,pan=.4); hit('n:SFX_Beat03_WindGust.ogg',s+5.4,-18,p=.8,pan=-.4)
-for i in range(5): t=4.4+(i+.0)/1.35; hit(f'k:footstep_grass_00{i%5}.ogg',s+t,-17-i*1.2,p=.75,wet=.1); hit(f'k:footstep_concrete_00{i%5}.ogg',s+t,-21-i*1.2,p=.7)
+L_=s+4.42+.60; hit('k:cloth4.ogg',s+4.5,-20,p=.8); hit('k:footstep_concrete_002.ogg',s+4.55,-17,p=.6); hit('n:SFX_Beat03_WindGust.ogg',L_-.14,-9,a=.3,d=1.3,p=1.25,fo=.7); hit('k:impactPunch_heavy_002.ogg',L_,-9,p=.7,wet=.15); hit('k:lowFrequency_explosion_001.ogg',L_,-11,p=.8,fo=.6); hit('k:explosionCrunch_001.ogg',L_+.01,-15,p=.8); hit('k:thrusterFire_002.ogg',L_+.05,-19,d=1.6,p=1.1,fi=.05,fo=1.2,lo=250); [hit(f'k:impactMining_00{i%5}.ogg',L_+.3+i*.13,-19-i,p=.8+.06*(i%3),pan=.5*math.sin(i*2.1)) for i in range(6)]
 s=E('s40'); hit('k:lowFrequency_explosion_001.ogg',s+.35,-13,p=.5,hi=300,wet=.4,sp='far')
 # ================= voices =================
 LV=dict(g1=-15.5,f1a=-15.5,g2=-15.,f3=-13,g4=-14.5,d1=-15,g5=-14,d2a=-15.5,d2b=-14,d3a=-15.5,d3b=-15,g6=-14,d4=-14.5,g7=-11.5,f2=-15,f1b=-15,g8a=-15,g8b=-14.5)
@@ -133,6 +135,6 @@ if __name__=='__main__':
     pre=db(-.6); y=mix*pre; pkv=np.abs(y).max(1); L=int(.004*R); c=db(-1.2); need=np.minimum(1,c/np.maximum(pkv,1e-9)); from scipy.ndimage import minimum_filter1d; need=minimum_filter1d(need,2*L+1); a=np.exp(-1/(.09*R)); out=np.empty(n); q=1.
     for i in range(0,n,24): v=need[i:i+24].min(); q=v if v<q else 1-(1-q)*a**24 if 1-(1-q)*a**24<v else v; out[i:i+24]=q
     k=np.hanning(2*L+1); out=np.convolve(np.minimum(out,need),k/k.sum(),'same'); y*=out[:,None]; y=np.clip(y,-db(-1.),db(-1.)); f=int(.4*R); y[-f:]*=np.linspace(1,0,f)[:,None]
-    sf.write('/home/claude/p2/mix.wav',y,R); [sf.write(f'/home/claude/p2/stem_{a}.wav',(b*.7).astype(np.float32),R) for a,b in (('mus',M2),('sfx',X2+B_),('vo',V))]
+    sf.write('/home/claude/p4/mix.wav',y,R); [sf.write(f'/home/claude/p4/stem_{a}.wav',(b*.7).astype(np.float32),R) for a,b in (('mus',M2),('sfx',X2+B_),('vo',V))]
     print('smallest gain',round(20*np.log10(out.min()),1)); rm=lambda z:20*np.log10(np.sqrt((z**2).mean())+1e-9)
     for s,_,d in ((s,a,d) for a,s,d in SH): i,j=int(AT[s]*R),int((AT[s]+d)*R); print(s,round(AT[s],1),'all %.0f mus %.0f sfx %.0f vo %.0f'%(rm(y[i:j]),rm(M2[i:j]),rm(X2[i:j]+B_[i:j]),rm(V[i:j])))
