@@ -57,6 +57,7 @@ await studio.voice.say('Wait for me!', { voice: 'Young man', frame: 12 });
 | `js/core` | Brushes, fill, layers, effects, saving and video export |
 | `js/ui` | Timeline, panels and dialogs |
 | `js/voice` | The voices and the engine that speaks |
+| `brain` | The characters, the world and the story of the film made with the studio, and how to make the next part. Start with [brain/README.md](brain/README.md) |
 | `voice` | Voice model and the four free voices. Credits and licences are in [voice/README.md](voice/README.md) |
 | `vendor` | [mp4-muxer](https://github.com/Vanilagy/mp4-muxer) and [gifenc](https://github.com/mattdesl/gifenc), both MIT, and the parts the voice tool needs |
 | `fonts` | M PLUS Rounded 1c, SIL Open Font License |

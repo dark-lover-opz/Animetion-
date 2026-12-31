@@ -1,0 +1,12 @@
+// Draws the finished frames. Run it inside the work folder:  node ../brain/tools/draw.mjs OUT all [0/2]   or a list: 1310,1600
+// Add  bare  at the end to get only the character, on nothing (PNG): that is how the pose pictures were made.
+// Needs Playwright and Chrome:  npm i playwright   (CHROME=/path/to/chrome if it is somewhere else)
+import http from 'http'; import fs from 'fs'; import path from 'path'; import { createRequire } from 'module'; import { fileURLToPath } from 'url';
+let pw; for (const d of [process.cwd() + '/', '/opt/npm-tools/node_modules/']) try { pw = createRequire(d)('playwright'); break; } catch {} if (!pw) throw Error('Playwright is missing: npm i playwright');
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), work = process.cwd(), type = { '.js': 'text/javascript', '.html': 'text/html', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.css': 'text/css' };
+const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]), f = u.startsWith('/work/') ? path.join(work, u.slice(6)) : path.join(root, u); fs.readFile(f, (e, b) => { r.writeHead(e ? 404 : 200, { 'Content-Type': type[path.extname(f)] || 'application/octet-stream' }); r.end(b); }); }); await new Promise(r => srv.listen(0, '127.0.0.1', r));
+const [,, out, what, ...more] = process.argv, bare = more.includes('bare'), [i0, k] = (more.find(v => v.includes('/')) || '0/1').split('/').map(Number), b = await pw.chromium.launch({ executablePath: process.env.CHROME || ['/usr/bin/google-chrome', '/usr/bin/chromium'].find(f => fs.existsSync(f)), args: ['--no-sandbox', '--disable-gpu', '--disable-accelerated-2d-canvas'] }), p = await b.newPage(); p.on('pageerror', e => console.log('ERR', e.stack?.slice(0, 500)));
+await p.goto(`http://127.0.0.1:${srv.address().port}/brain/tools/draw.html`); await p.waitForFunction(() => window.ready, null, { timeout: 60000 }); fs.mkdirSync(out, { recursive: true });
+const L = what === 'all' ? (await p.evaluate(() => N)).filter((_, i) => i % k === i0) : what.split(',').map(Number);
+for (const n of L) try { const d = await p.evaluate(async ([n, bare]) => (await frame(n, bare)).toDataURL(bare ? 'image/png' : 'image/jpeg', .97), [n, bare]); fs.writeFileSync(`${out}/${n}.${bare ? 'png' : 'jpg'}`, Buffer.from(d.split(',')[1], 'base64')); } catch (e) { console.log(n, e.message.slice(0, 400)); }
+await b.close(); srv.close();
