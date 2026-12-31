@@ -12,6 +12,7 @@ Everything needed to make the next part of the film with the same characters and
 | [characters/README.md](characters/README.md) | How the gold fighter and D21 look, move and talk, with colours, poses and mouths |
 | [world/README.md](world/README.md) | The places, the light, the colours and the power effects |
 | [tools/README.md](tools/README.md) | The programs that put it all together, in the order they are used |
+| [part-1/README.md](part-1/README.md) | **The Promise, Part 1**, the new beginning of the movie: story, 41 shots, lines, music, and all programs and drawings to make it again or to go on |
 | `scenes/talking/` | The saved data of the finished talking scene: clean backgrounds, camera moves, head positions |
 
 ## The film in one minute
@@ -39,7 +40,9 @@ The film is a 91 second fight between two friends, one of them taken over by a d
 3. Follow `tools/README.md` from step 1 to step 7.
 4. Mark the shots as done in `story.md`, and save new poses, mouths and backgrounds here.
 
-**B. A new part with new drawings (part 2)**
+**B. A new part with new drawings**
+
+Part 1 was made this way and is finished. Start from its programs in `part-1/`, they already know how to move both characters, the world, the light and the sound. The older way with the studio follows here.
 
 1. Write the shot list first: place, character, pose, line, length.
 2. Take a place from `world/` and a pose from `characters/*/poses/`. For a pose that does not exist, draw the body in the studio and add the head parts with `characters/parts.js`. `characters/example.html` is a complete small example.
@@ -51,13 +54,15 @@ The film is a 91 second fight between two friends, one of them taken over by a d
 
 These are not here, because this repository is public. Ask for them at the start of a new chat:
 
+- the finished films, `The Promise part 1.mp4` among them, and the spoken lines
 - the original film (91 seconds, 1920 x 860, 30 pictures a second, 2745 frames)
 - `Family voices.voice`, the two cloned voices. Both people agreed to the use in this animation only.
 
 ## Where the work stands
 
 - **Done:** the talking scene, frames 1287 to 1947 (0:43 to 1:05).
-- **Not done:** all other shots still show the old blue characters.
+- **Done:** The Promise, Part 1, 1:52, a new beginning that plays before the fight (31 December 2026).
+- **Not done:** all other shots of the brother's film still show the old blue characters.
 - **Open question for the owner:** the voice and the subtitles still say "Finneous". Should they say "D21"?
 - **Small differences from the new sheets** in the talking scene:
   - The gold fighter has one long tail with a leaf end on his sheet. In shot `a` two tails of the old character still show beside his right arm, and the tiny fighter in shot `c` has the old small tails.
