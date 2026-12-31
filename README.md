@@ -35,6 +35,10 @@ studio.on('Lines', 0).stroke([[100, 100], [300, 220], [520, 160]], { brush: 'rou
 
 `js/sample.js` draws the whole water drop this way. Add `#sample` to the address to open it.
 
+## With the Telegram bot
+
+The bot opens the studio inside Telegram and works in it while you watch: it traces the lines with the pen, puts in the colour and fills the timeline. Afterwards the animation is a normal project that you can change. `js/bot.js` does this. The film itself comes from the bot.
+
 ## Voices
 
 Press the microphone above the timing sheet. The first line downloads the voice tool once (about 150 MB). After that it runs on your own device, also without internet. Recordings and words are never uploaded.

@@ -83,6 +83,7 @@ addEventListener('beforeunload', e => { if (app.dirtySince) { app.save(true); e.
 
 // ---- start: go back to the last animation, or show the start screen ----
 (async () => {
+  if (/[#&]bot=/.test(location.hash)) { const { bot } = await import('./bot.js'); if (await bot(app, studio, $('dlg'))) return; }
   if (location.hash === '#sample') { await waterDrop(studio); app.play(); return; }
   const last = prefs.get('last');
   if (last) try { await app.setProject(await openProject(last)); return; } catch { prefs.set('last', null); }
